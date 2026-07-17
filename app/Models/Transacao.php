@@ -4,12 +4,17 @@ namespace App\Models;
 
 use App\Enums\StatusTransacao;
 use App\Enums\TipoTransacao;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Transacao extends Model
 {
+    use HasFactory;
+
+    protected $table = 'transacoes';
+
     protected $fillable = [
         'user_id', 'conta_id', 'cartao_id', 'tipo', 'valor',
         'data', 'categoria_id', 'descricao', 'status', 'recorrente',

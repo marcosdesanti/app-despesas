@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CartaoCredito extends Model
 {
+    use HasFactory;
+
     protected $table = 'cartoes_credito';
 
     protected $fillable = ['user_id', 'nome', 'limite', 'dia_fechamento', 'dia_vencimento'];

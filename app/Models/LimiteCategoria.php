@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LimiteCategoria extends Model
 {
+    use HasFactory;
+
     protected $table = 'limites_categoria';
 
     protected $fillable = ['limite_mensal_id', 'categoria_id', 'valor_limite'];

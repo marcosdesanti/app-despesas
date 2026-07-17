@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('parcelas', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('transacao_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('transacao_id')->constrained('transacoes')->cascadeOnDelete();
             $table->integer('numero_parcela');
             $table->integer('total_parcelas');
             $table->decimal('valor', 12, 2);

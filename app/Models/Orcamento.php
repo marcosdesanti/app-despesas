@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Orcamento extends Model
 {
+    use HasFactory;
+
     protected $fillable = ['user_id', 'categoria_id', 'valor_limite', 'mes_referencia'];
 
     protected function casts(): array

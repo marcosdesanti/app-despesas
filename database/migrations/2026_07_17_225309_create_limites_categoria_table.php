@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('limites_categoria', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('limite_mensal_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('categoria_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('limite_mensal_id')->constrained('limites_mensais')->cascadeOnDelete();
+            $table->foreignId('categoria_id')->constrained('categorias')->cascadeOnDelete();
             $table->decimal('valor_limite', 12, 2);
             $table->timestamps();
         });
