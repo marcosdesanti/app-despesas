@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AlertaController;
 use App\Http\Controllers\Api\CategoriaController;
+use App\Http\Controllers\Api\CompraController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FaturaController;
 use App\Http\Controllers\Api\LimitePessoalController;
@@ -37,4 +38,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/categorias/{categoria}/mover', [CategoriaController::class, 'mover']);
 
     Route::get('/alertas', AlertaController::class);
+
+    // Compras e NFC-e
+    Route::post('/compras/preview-nfce', [CompraController::class, 'previewNfce']);
+    Route::get('/compras/preview/{token}', [CompraController::class, 'getPreview']);
+    Route::post('/compras/confirmar', [CompraController::class, 'confirmar']);
+    Route::get('/compras', [CompraController::class, 'index']);
+    Route::get('/compras/{compra}', [CompraController::class, 'show']);
+    Route::post('/compras', [CompraController::class, 'storeManual']);
 });
