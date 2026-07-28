@@ -5,21 +5,22 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\CategoriaProdutoResource\Pages;
 use App\Models\CategoriaProduto;
 use BackedEnum;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class CategoriaProdutoResource extends Resource
 {
     protected static ?string $model = CategoriaProduto::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-tag';
+    protected static string|UnitEnum|null $navigationGroup = 'Compras';
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {
@@ -31,6 +32,9 @@ class CategoriaProdutoResource extends Resource
                 Forms\Components\TextInput::make('icone')
                     ->maxLength(50),
                 Forms\Components\ColorPicker::make('cor'),
+                Forms\Components\Toggle::make('ativo')
+                    ->label('Ativo')
+                    ->default(true),
             ]);
     }
 
@@ -41,18 +45,17 @@ class CategoriaProdutoResource extends Resource
                 Tables\Columns\TextColumn::make('nome')
                     ->searchable(),
                 Tables\Columns\ColorColumn::make('cor'),
+                Tables\Columns\IconColumn::make('ativo')
+                    ->label('Ativo')
+                    ->boolean(),
                 Tables\Columns\TextColumn::make('produtos_count')
                     ->label('Produtos')
                     ->counts('produtos'),
             ])
             ->actions([
                 EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->bulkActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                DeleteAction::make()
+                    ->hidden(fn (CategoriaProduto $record): bool => $record->sistema),
             ]);
     }
 
