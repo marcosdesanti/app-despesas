@@ -23,12 +23,27 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 class CategoriaResource extends Resource
 {
     protected static ?string $model = Categoria::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
+    protected static ?int $navigationSort = 0;
+    protected static ?string $navigationLabel = 'Plano de Contas';
+
+    public static function getModelLabel(): string
+    {
+        return 'Plano de Contas';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'Planos de Contas';
+    }
 
     public static function getEloquentQuery(): Builder
     {
