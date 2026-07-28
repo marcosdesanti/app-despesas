@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\NfcePreview;
+use App\Services\Nfce\NfceFetchService;
+use App\Services\Nfce\NfceParserService;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+
+class FetchNfceXmlJob implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public int $timeout = 60;
+
+    public function __construct(
+        public int $userId,
+        public string $chaveAcesso,
+        public string $token,
+    ) {}
+
+    public function handle(NfceParserService $parser): void
+    {
+        $preview = NfcePreview::where('token', $this->token)->first();
+
+        if (!$preview) {
+            return;
+        }
+
+        try {
+            $fetchService = app(NfceFetchService::class);
+            $xml = $fetchService->fetch($this->chaveAcesso);
+
+            $dados = $parser->parse($xml);
+
+            $preview->update([
+                'estabelecimento_json' => $dados['estabelecimento'],
+                'itens_json' => $dados['itens'],
+                'valor_total' => $dados['valor_total'],
+                'status' => 'ready',
+            ]);
+        } catch (\Throwable $e) {
+            $preview->update([
+                'status' => 'error',
+                'error_message' => $e->getMessage(),
+            ]);
+        }
+    }
+}
