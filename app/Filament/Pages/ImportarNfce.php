@@ -72,7 +72,11 @@ class ImportarNfce extends Page implements HasForms
             'data_expiracao' => now()->addHour(),
         ]);
 
-        FetchNfceXmlJob::dispatch($this->preview);
+        FetchNfceXmlJob::dispatch(
+            (int) auth()->id(),
+            $this->preview->chave_acesso,
+            $this->preview->token,
+        );
 
         $this->status = 'loading';
     }
