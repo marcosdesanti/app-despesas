@@ -36,10 +36,10 @@ class NfceImportIntegrationTest extends TestCase
         // Processa o job manualmente
         $job = new \App\Jobs\FetchNfceXmlJob(
             $user->id,
-            '35200600012345678900550010000000011515100001',
+            'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=35200600012345678900550010000000011515100001',
             $token,
         );
-        $job->handle(app(\App\Services\Nfce\NfceParserService::class));
+        $job->handle(app(\App\Services\Nfce\NfceExtractorService::class));
 
         // Passo 2: Buscar preview
         $response = $this->actingAs($user)

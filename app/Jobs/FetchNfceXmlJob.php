@@ -3,8 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\NfcePreview;
+use App\Services\Nfce\NfceExtractorService;
 use App\Services\Nfce\NfceFetchService;
-use App\Services\Nfce\NfceParserService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -19,11 +19,11 @@ class FetchNfceXmlJob implements ShouldQueue
 
     public function __construct(
         public int $userId,
-        public string $chaveAcesso,
+        public string $url,
         public string $token,
     ) {}
 
-    public function handle(NfceParserService $parser): void
+    public function handle(NfceExtractorService $extractor): void
     {
         $preview = NfcePreview::where('token', $this->token)->first();
 
@@ -33,9 +33,13 @@ class FetchNfceXmlJob implements ShouldQueue
 
         try {
             $fetchService = app(NfceFetchService::class);
-            $xml = $fetchService->fetch($this->chaveAcesso);
+            $html = $fetchService->fetchUrl($this->url);
 
-            $dados = $parser->parse($xml);
+            $dados = $extractor->extract($html);
+
+            if (empty($dados['itens'])) {
+                throw new \RuntimeException('Não foi possível extrair os itens da NFC-e. Verifique se a URL é válida.');
+            }
 
             $preview->update([
                 'estabelecimento_json' => $dados['estabelecimento'],

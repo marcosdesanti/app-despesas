@@ -6,43 +6,38 @@ use Illuminate\Support\Facades\Http;
 
 class NfceFetchService
 {
-    public function fetch(string $chaveAcesso): string
+    public static function buildUrlFromChave(string $chaveAcesso): string
     {
-        $url = sprintf(
-            'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=%s',
-            $chaveAcesso
-        );
+        $uf = substr($chaveAcesso, 0, 2);
 
-        $response = Http::timeout(30)->get($url);
+        return match ($uf) {
+            '35' => sprintf(
+                'https://www.nfce.fazenda.sp.gov.br/NFCeConsultaPublica/Paginas/ConsultaQRCode.aspx?p=%s|2|1|1|1',
+                $chaveAcesso
+            ),
+            default => sprintf(
+                'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=%s',
+                $chaveAcesso
+            ),
+        };
+    }
+
+    public function fetchUrl(string $url): string
+    {
+        $response = Http::timeout(30)
+            ->withUserAgent('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36')
+            ->withHeaders([
+                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language' => 'pt-BR,pt;q=0.9',
+            ])
+            ->get($url);
 
         if ($response->failed()) {
             throw new \RuntimeException(
-                'Falha ao baixar NFC-e: HTTP ' . $response->status()
+                'Falha ao acessar NFC-e: HTTP ' . $response->status()
             );
         }
 
-        $html = $response->body();
-
-        preg_match('/var\s+xml\s*=\s*"([^"]+)"/', $html, $matches);
-
-        if (empty($matches[1])) {
-            throw new \RuntimeException('XML não encontrado na página da NFC-e');
-        }
-
-        $decoded = base64_decode($matches[1]);
-
-        if ($decoded === false) {
-            throw new \RuntimeException('Falha ao decodificar XML base64');
-        }
-
-        return $decoded;
-    }
-
-    public function buildUrl(string $chaveAcesso): string
-    {
-        return sprintf(
-            'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=%s',
-            $chaveAcesso
-        );
+        return $response->body();
     }
 }

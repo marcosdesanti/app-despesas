@@ -8,6 +8,7 @@ use App\Jobs\FetchNfceXmlJob;
 use App\Models\Compra;
 use App\Models\NfcePreview;
 use App\Services\Nfce\ConfirmarCompraService;
+use App\Services\Nfce\NfceFetchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
@@ -22,20 +23,21 @@ class CompraController extends Controller
     {
         $token = (string) Str::uuid();
 
+        $url = NfceFetchService::buildUrlFromChave($request->chave_acesso);
+
         NfcePreview::create([
             'user_id' => $request->user()->id,
             'token' => $token,
             'chave_acesso' => $request->chave_acesso,
             'estabelecimento_json' => [],
             'itens_json' => [],
-            'valor_total' => 0,
             'data_expiracao' => now()->addMinutes(30),
             'status' => 'pending',
         ]);
 
         FetchNfceXmlJob::dispatch(
             $request->user()->id,
-            $request->chave_acesso,
+            $url,
             $token,
         );
 

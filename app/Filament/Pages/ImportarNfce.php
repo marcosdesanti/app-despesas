@@ -74,7 +74,7 @@ class ImportarNfce extends Page implements HasForms
 
         FetchNfceXmlJob::dispatch(
             (int) auth()->id(),
-            $this->preview->chave_acesso,
+            $data['url'],
             $this->preview->token,
         );
 
