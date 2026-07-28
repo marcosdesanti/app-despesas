@@ -38,6 +38,8 @@ class DatabaseSeeder extends Seeder
             'funcao' => 'membro',
         ]);
 
+        $this->call(CategoriaProdutoSeeder::class);
+
         $contaConjunta = Conta::create([
             'nome' => 'Conta Conjunta',
             'saldo_atual' => 25000.00,
