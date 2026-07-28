@@ -30,6 +30,9 @@ class RegraCategorizacaoResource extends Resource
     {
         return $schema
             ->schema([
+                Forms\Components\Section::make('Como funciona')
+                    ->description('Ao importar uma NFC-e, o sistema compara automaticamente o nome de cada item com estas palavras-chave para classificar o produto na categoria correspondente.')
+                    ->compact(),
                 Forms\Components\TextInput::make('palavra_chave')
                     ->required()
                     ->maxLength(255),
