@@ -1,13 +1,11 @@
 <x-filament-panels::page>
-    <form wire:submit="submit">
-        {{ $this->form }}
+    {{ $this->form }}
 
-        <div class="flex gap-4 mt-6">
-            <x-filament::button type="submit" wire:loading.attr="disabled" icon="heroicon-m-arrow-up-tray">
-                Importar
-            </x-filament::button>
-        </div>
-    </form>
+    <div class="flex gap-4">
+        <x-filament::button wire:click="submit" wire:loading.attr="disabled" icon="heroicon-m-arrow-up-tray">
+            Importar
+        </x-filament::button>
+    </div>
 
     @if ($status === 'loading')
         <div class="mt-6 space-y-4">
@@ -32,14 +30,7 @@
         <div class="mt-6 space-y-6">
             <h2 class="text-lg font-semibold">Prévia da compra</h2>
 
-            <x-filament::section>
-                <x-slot name="heading">
-                    <div class="flex items-center gap-2">
-                        <x-heroicon-m-building-storefront class="h-5 w-5" />
-                        Estabelecimento
-                    </div>
-                </x-slot>
-
+            <x-filament::section heading="Estabelecimento">
                 <dl class="grid grid-cols-2 gap-2 text-sm">
                     <dt class="text-gray-500">Nome:</dt>
                     <dd>{{ $preview->estabelecimento_json['nome'] ?? '-' }}</dd>
@@ -50,13 +41,8 @@
                 </dl>
             </x-filament::section>
 
-            <x-filament::section>
-                <x-slot name="heading">
-                    <div class="flex items-center gap-2">
-                        <x-heroicon-m-shopping-bag class="h-5 w-5" />
-                        Itens ({{ count($preview->itens_json ?? []) }})
-                    </div>
-                </x-slot>
+            @php $qtdeItens = count($preview->itens_json ?? []); @endphp
+            <x-filament::section heading="Itens ({{ $qtdeItens }})">
 
                 <table class="w-full text-sm">
                     <thead>
@@ -102,10 +88,8 @@
 
     @if ($status === 'error')
         <div class="mt-6 space-y-4">
-            <x-filament::alert danger>
-                <x-slot name="title">Erro ao processar NFC-e</x-slot>
-                {{ $preview->error_message ?? 'Não foi possível processar a nota fiscal. Verifique a URL e tente novamente.' }}
-            </x-filament::alert>
+            @php $erroMsg = $preview->error_message ?? 'Não foi possível processar a nota fiscal. Verifique a URL e tente novamente.'; @endphp
+            <x-filament::callout color="danger" heading="Erro ao processar NFC-e" :description="$erroMsg" />
 
             <x-filament::button wire:click="resetar" color="gray">
                 Tentar novamente
