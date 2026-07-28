@@ -1,13 +1,13 @@
 <x-filament-panels::page>
-    <x-filament-panels::form wire:submit="submit">
+    <form wire:submit="submit">
         {{ $this->form }}
 
-        <div class="flex gap-4">
+        <div class="flex gap-4 mt-6">
             <x-filament::button type="submit" wire:loading.attr="disabled" icon="heroicon-m-arrow-up-tray">
                 Importar
             </x-filament::button>
         </div>
-    </x-filament-panels::form>
+    </form>
 
     @if ($status === 'loading')
         <div class="mt-6 space-y-4">
