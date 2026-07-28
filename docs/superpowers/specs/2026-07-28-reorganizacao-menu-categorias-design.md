@@ -1,5 +1,9 @@
 # Reorganização do Menu, Categorias de Produto e Importação NFC-e
 
+## Global Constraints
+
+- **Filament 5+ sempre.** Toda implementação usa a versão 5 ou superior. Consequências diretas: `Schema` substitui `Form` em assinaturas de método, actions ficam em `Filament\Actions\*`, propriedades de navegação exigem tipos `string|BackedEnum|null` (com `use BackedEnum`) e `string|UnitEnum|null` (com `use UnitEnum`), `$view` em páginas não é estática.
+
 ## 1. NFC-e Import via Link (Filament)
 
 Criar uma página Filament no grupo "Compras" para importar NFC-e via URL.

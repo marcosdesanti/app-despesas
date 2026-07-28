@@ -10,6 +10,7 @@
 
 ## Global Constraints
 
+- **Filament 5+.** `Schema` no lugar de `Form` em method signatures. Actions em `Filament\Actions\*`. `$navigationGroup` usa `string|UnitEnum|null` com `use UnitEnum`. `$navigationIcon` usa `string|BackedEnum|null` com `use BackedEnum`. `$navigationSort` é `?int`. `$view` em páginas não é estática.
 - Every resource's `$navigationGroup` must use type `string|UnitEnum|null` with `use UnitEnum;` import
 - Every resource's `$navigationIcon` must use type `string|BackedEnum|null` with `use BackedEnum;` import
 - `$navigationSort` type is `?int`
