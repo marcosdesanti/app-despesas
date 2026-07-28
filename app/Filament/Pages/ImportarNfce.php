@@ -103,15 +103,16 @@ class ImportarNfce extends Page implements HasForms
     {
         $this->preview = null;
         $this->status = 'form';
-        $this->form->fill();
     }
 
     protected function extrairChave(string $url): ?string
     {
         $parsed = parse_url($url);
         parse_str($parsed['query'] ?? '', $query);
-        $p = $query['p'] ?? $url;
-        return preg_replace('/\D/', '', $p);
+        $p = $query['p'] ?? '';
+        $primeiroSegmento = explode('|', $p)[0];
+        $digits = preg_replace('/\D/', '', $primeiroSegmento);
+        return strlen($digits) === 44 ? $digits : null;
     }
 
 }
