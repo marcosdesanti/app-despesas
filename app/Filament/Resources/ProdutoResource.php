@@ -14,12 +14,17 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class ProdutoResource extends Resource
 {
     protected static ?string $model = Produto::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-cube';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Compras';
+
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

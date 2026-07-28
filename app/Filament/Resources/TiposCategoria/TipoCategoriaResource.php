@@ -28,6 +28,8 @@ class TipoCategoriaResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Configurações';
 
+    protected static ?int $navigationSort = 0;
+
     public static function form(Schema $schema): Schema
     {
         return $schema

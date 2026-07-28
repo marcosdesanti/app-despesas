@@ -28,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->navigationGroups(['Financeiro', 'Compras', 'Configurações'])
             ->colors([
                 'primary' => Color::Amber,
             ])
