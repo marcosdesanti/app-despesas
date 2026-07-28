@@ -8,7 +8,7 @@
     </div>
 
     @if ($status === 'loading')
-        <div class="mt-6 space-y-4">
+        <div class="mt-6 space-y-4" wire:poll.5s="verificarPreview">
             <div class="flex items-center gap-3 text-sm text-gray-500">
                 <x-filament::loading-indicator class="h-5 w-5" />
                 Buscando dados da NFC-e...
