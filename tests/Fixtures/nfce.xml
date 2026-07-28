@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe">
+  <NFe>
+    <infNFe Id="NFe35200600012345678900550010000000011515100001">
+      <ide>
+        <cUF>35</cUF>
+        <nNF>1</nNF>
+        <dhEmi>2026-07-28T12:00:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+      </ide>
+      <emit>
+        <CNPJ>11222333000181</CNPJ>
+        <xNome>SUPERMERCADO BOM PRECO LTDA</xNome>
+        <xFant>SUPERMERCADO BOM PRECO</xFant>
+        <enderEmit>
+          <xLgr>RUA DAS FLORES</xLgr>
+          <nro>150</nro>
+          <xBairro>CENTRO</xBairro>
+          <xMun>SAO PAULO</xMun>
+          <UF>SP</UF>
+          <CEP>01001000</CEP>
+        </enderEmit>
+      </emit>
+      <dest>
+        <CNPJ>99888777000155</CNPJ>
+        <xNome>CONSUMIDOR FINAL</xNome>
+      </dest>
+      <det n="1">
+        <prod>
+          <cProd>101</cProd>
+          <cEAN>7891000100101</cEAN>
+          <xProd>ARROZ TIO JOAO 5KG</xProd>
+          <NCM>100620</NCM>
+          <CFOP>5405</CFOP>
+          <uCom>UN</uCom>
+          <qCom>2.000</qCom>
+          <vUnCom>25.90</vUnCom>
+          <vProd>51.80</vProd>
+          <cEANTrib>7891000100101</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>2.000</qTrib>
+          <vUnTrib>25.90</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det n="2">
+        <prod>
+          <cProd>202</cProd>
+          <cEAN>7892000200202</cEAN>
+          <xProd>FEIJAO CARIOCA TIPO 1KG</xProd>
+          <NCM>071333</NCM>
+          <CFOP>5405</CFOP>
+          <uCom>UN</uCom>
+          <qCom>3.000</qCom>
+          <vUnCom>8.50</vUnCom>
+          <vProd>25.50</vProd>
+          <cEANTrib>7892000200202</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>3.000</qTrib>
+          <vUnTrib>8.50</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det n="3">
+        <prod>
+          <cProd>303</cProd>
+          <cEAN>SEM GTIN</cEAN>
+          <xProd>PAO FRANCES KG</xProd>
+          <NCM>190590</NCM>
+          <CFOP>5405</CFOP>
+          <uCom>KG</uCom>
+          <qCom>0.500</qCom>
+          <vUnCom>12.00</vUnCom>
+          <vProd>6.00</vProd>
+          <cEANTrib>SEM GTIN</cEANTrib>
+          <uTrib>KG</uTrib>
+          <qTrib>0.500</qTrib>
+          <vUnTrib>12.00</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vBC>83.30</vBC>
+          <vICMS>8.33</vICMS>
+          <vProd>83.30</vProd>
+          <vNF>83.30</vNF>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+</nfeProc>
