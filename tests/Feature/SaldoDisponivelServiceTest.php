@@ -19,7 +19,8 @@ class SaldoDisponivelServiceTest extends TestCase
     public function test_calcula_saldo_sem_transacoes(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 5000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 5000]);
+        $conta->users()->attach($user);
 
         $service = app(SaldoDisponivelService::class);
         $dto = $service->calcular($user);
@@ -31,7 +32,8 @@ class SaldoDisponivelServiceTest extends TestCase
     public function test_calcula_saldo_com_receitas_e_despesas(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 3000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 3000]);
+        $conta->users()->attach($user);
 
         Transacao::factory()->create([
             'user_id' => $user->id,
@@ -58,12 +60,13 @@ class SaldoDisponivelServiceTest extends TestCase
     public function test_saldo_disponivel_negativo(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 100]);
+        $conta = Conta::factory()->create(['saldo_atual' => 100]);
+        $conta->users()->attach($user);
 
         $cartao = CartaoCredito::factory()->create([
-            'user_id' => $user->id,
             'dia_fechamento' => now()->addDays(5)->day,
         ]);
+        $cartao->users()->attach($user);
 
         Transacao::factory()->create([
             'user_id' => $user->id,

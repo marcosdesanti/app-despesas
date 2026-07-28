@@ -19,7 +19,8 @@ class AlertaServiceTest extends TestCase
     public function test_alerta_saldo_negativo(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => -100]);
+        $conta = Conta::factory()->create(['saldo_atual' => -100]);
+        $conta->users()->attach($user);
 
         $service = app(AlertaService::class);
         $alertas = $service->verificar($user);
@@ -31,7 +32,8 @@ class AlertaServiceTest extends TestCase
     public function test_sem_alertas_quando_tudo_ok(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 5000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 5000]);
+        $conta->users()->attach($user);
 
         $service = app(AlertaService::class);
         $alertas = $service->verificar($user);
@@ -42,7 +44,8 @@ class AlertaServiceTest extends TestCase
     public function test_alerta_limite_proximo(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 5000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 5000]);
+        $conta->users()->attach($user);
 
         Alerta::factory()->create([
             'user_id' => $user->id,

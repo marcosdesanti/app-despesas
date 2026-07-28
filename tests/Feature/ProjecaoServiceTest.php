@@ -15,7 +15,8 @@ class ProjecaoServiceTest extends TestCase
     public function test_projecao_6_meses(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 5000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 5000]);
+        $conta->users()->attach($user);
 
         $service = app(ProjecaoService::class);
         $result = $service->projetar($user, 6);
@@ -27,7 +28,8 @@ class ProjecaoServiceTest extends TestCase
     public function test_projecao_mes_atual_possui_campos(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 3000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 3000]);
+        $conta->users()->attach($user);
 
         $service = app(ProjecaoService::class);
         $result = $service->projetar($user, 1);

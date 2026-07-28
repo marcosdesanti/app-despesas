@@ -14,7 +14,8 @@ class TransacaoTest extends TestCase
     public function test_criar_transacao_despesa(): void
     {
         $user = User::factory()->create();
-        $conta = Conta::factory()->create(['user_id' => $user->id]);
+        $conta = Conta::factory()->create();
+        $conta->users()->attach($user);
 
         $response = $this->actingAs($user)->postJson('/api/transacoes', [
             'conta_id' => $conta->id,
@@ -30,7 +31,8 @@ class TransacaoTest extends TestCase
     public function test_simular_transacao(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 5000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 5000]);
+        $conta->users()->attach($user);
 
         $response = $this->actingAs($user)->postJson('/api/transacoes/simular', [
             'tipo' => 'despesa',
@@ -44,7 +46,8 @@ class TransacaoTest extends TestCase
     public function test_dashboard_retorna_dados(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 5000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 5000]);
+        $conta->users()->attach($user);
 
         $response = $this->actingAs($user)->getJson('/api/dashboard');
 

@@ -16,7 +16,8 @@ class DashboardServiceTest extends TestCase
     public function test_obter_dados_retorna_dashboard_completo(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 5000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 5000]);
+        $conta->users()->attach($user);
 
         $service = app(DashboardService::class);
         $dashboard = $service->obterDados($user);
@@ -35,7 +36,8 @@ class DashboardServiceTest extends TestCase
     public function test_disponivel_final_considera_menor_valor(): void
     {
         $user = User::factory()->create();
-        Conta::factory()->create(['user_id' => $user->id, 'saldo_atual' => 5000]);
+        $conta = Conta::factory()->create(['saldo_atual' => 5000]);
+        $conta->users()->attach($user);
 
         LimiteMensal::factory()->create([
             'user_id' => $user->id,

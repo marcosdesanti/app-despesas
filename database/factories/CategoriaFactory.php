@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CategoriaFactory extends Factory
@@ -15,8 +14,10 @@ class CategoriaFactory extends Factory
                 'Alimentação', 'Transporte', 'Moradia', 'Saúde',
                 'Lazer', 'Educação', 'Vestuário', 'Assinaturas',
             ]),
-            'tipo' => 'despesa',
             'icone' => null,
+            'protegida' => false,
+            'ordem' => 0,
+            'is_sintetica' => false,
         ];
     }
 }

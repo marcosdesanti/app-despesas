@@ -17,7 +17,8 @@ class CriarTransacaoActionTest extends TestCase
     public function test_cria_transacao_simples(): void
     {
         $user = User::factory()->create();
-        $conta = Conta::factory()->create(['user_id' => $user->id]);
+        $conta = Conta::factory()->create();
+        $conta->users()->attach($user);
 
         $action = app(CriarTransacaoAction::class);
         $transacao = $action->executar([
@@ -39,7 +40,8 @@ class CriarTransacaoActionTest extends TestCase
     public function test_cria_transacao_parcelada(): void
     {
         $user = User::factory()->create();
-        $cartao = CartaoCredito::factory()->create(['user_id' => $user->id]);
+        $cartao = CartaoCredito::factory()->create();
+        $cartao->users()->attach($user);
 
         $action = app(CriarTransacaoAction::class);
         $transacao = $action->executar([

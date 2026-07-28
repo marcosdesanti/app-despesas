@@ -18,10 +18,11 @@ class FaturaServiceTest extends TestCase
     public function test_fatura_atual_sem_compras(): void
     {
         $user = User::factory()->create();
-        CartaoCredito::factory()->create(['user_id' => $user->id, 'nome' => 'Nubank']);
+        $cartao = CartaoCredito::factory()->create(['nome' => 'Nubank']);
+        $cartao->users()->attach($user);
 
         $service = app(FaturaService::class);
-        $result = $service->calcularFaturaAtual($user);
+        $result = $service->obterFaturaAtual($user);
 
         $this->assertEquals(0, $result['total_geral']);
         $this->assertCount(1, $result['faturas']);
@@ -30,9 +31,8 @@ class FaturaServiceTest extends TestCase
     public function test_fatura_atual_com_compras(): void
     {
         $user = User::factory()->create();
-        $cartao = CartaoCredito::factory()->create([
-            'user_id' => $user->id,
-        ]);
+        $cartao = CartaoCredito::factory()->create();
+        $cartao->users()->attach($user);
 
         Transacao::factory()->count(3)->create([
             'user_id' => $user->id,
@@ -43,7 +43,7 @@ class FaturaServiceTest extends TestCase
         ]);
 
         $service = app(FaturaService::class);
-        $result = $service->calcularFaturaAtual($user);
+        $result = $service->obterFaturaAtual($user);
 
         $this->assertEquals(300, $result['total_geral']);
     }
@@ -51,7 +51,8 @@ class FaturaServiceTest extends TestCase
     public function test_fatura_futura_com_parcelas(): void
     {
         $user = User::factory()->create();
-        $cartao = CartaoCredito::factory()->create(['user_id' => $user->id]);
+        $cartao = CartaoCredito::factory()->create();
+        $cartao->users()->attach($user);
 
         $transacao = Transacao::factory()->create([
             'user_id' => $user->id,
@@ -71,9 +72,11 @@ class FaturaServiceTest extends TestCase
             ]);
         }
 
-        $service = app(FaturaService::class);
-        $result = $service->calcularFaturaFutura($user);
+        $mesRef = now()->addMonth()->format('Y-m');
 
-        $this->assertEquals(600, $result['total_parcelas_futuras']);
+        $service = app(FaturaService::class);
+        $result = $service->obterFaturaFutura($user, $mesRef);
+
+        $this->assertEquals(100, $result['total_parcelas_futuras']);
     }
 }

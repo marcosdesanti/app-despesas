@@ -13,6 +13,7 @@ class SaldoDisponivelController extends Controller
     public function __invoke(): JsonResponse
     {
         $saldo = $this->saldoService->calcular(auth()->user());
+
         return response()->json($saldo->toArray());
     }
 }

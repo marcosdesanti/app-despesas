@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -32,14 +32,14 @@ class User extends Authenticatable implements FilamentUser
         return true;
     }
 
-    public function contas(): HasMany
+    public function contas(): BelongsToMany
     {
-        return $this->hasMany(Conta::class);
+        return $this->belongsToMany(Conta::class, 'conta_user');
     }
 
-    public function cartoesCredito(): HasMany
+    public function cartoesCredito(): BelongsToMany
     {
-        return $this->hasMany(CartaoCredito::class);
+        return $this->belongsToMany(CartaoCredito::class, 'cartao_user', 'user_id', 'cartao_id');
     }
 
     public function transacoes(): HasMany
@@ -55,5 +55,10 @@ class User extends Authenticatable implements FilamentUser
     public function alertas(): HasMany
     {
         return $this->hasMany(Alerta::class);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->funcao === 'admin';
     }
 }

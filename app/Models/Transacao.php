@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FormaPagamento;
 use App\Enums\StatusTransacao;
 use App\Enums\TipoTransacao;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,8 +17,9 @@ class Transacao extends Model
     protected $table = 'transacoes';
 
     protected $fillable = [
-        'user_id', 'conta_id', 'cartao_id', 'tipo', 'valor',
-        'data', 'categoria_id', 'descricao', 'status', 'recorrente',
+        'user_id', 'conta_id', 'cartao_id', 'fatura_id',
+        'tipo', 'valor', 'data', 'categoria_id', 'descricao', 'status',
+        'recorrente', 'forma_pagamento',
     ];
 
     protected function casts(): array
@@ -28,6 +30,7 @@ class Transacao extends Model
             'recorrente' => 'boolean',
             'tipo' => TipoTransacao::class,
             'status' => StatusTransacao::class,
+            'forma_pagamento' => FormaPagamento::class,
         ];
     }
 
@@ -44,6 +47,11 @@ class Transacao extends Model
     public function cartao(): BelongsTo
     {
         return $this->belongsTo(CartaoCredito::class, 'cartao_id');
+    }
+
+    public function fatura(): BelongsTo
+    {
+        return $this->belongsTo(Fatura::class);
     }
 
     public function categoria(): BelongsTo
@@ -69,5 +77,11 @@ class Transacao extends Model
     public function isReceita(): bool
     {
         return $this->tipo === TipoTransacao::Receita;
+    }
+
+    public function isPagamentoDireto(): bool
+    {
+        return $this->conta_id !== null && $this->forma_pagamento !== null &&
+            $this->forma_pagamento !== FormaPagamento::Credito;
     }
 }

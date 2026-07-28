@@ -9,6 +9,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -27,9 +28,12 @@ class CartaoCreditoResource extends Resource
     {
         return $schema
             ->components([
-                Select::make('user_id')
-                    ->relationship('user', 'name')
-                    ->required(),
+                Select::make('users')
+                    ->multiple()
+                    ->relationship('users', 'name'),
+                Select::make('bandeira_id')
+                    ->relationship('bandeira', 'nome'),
+
                 TextInput::make('nome')
                     ->required(),
                 TextInput::make('limite')
@@ -41,6 +45,8 @@ class CartaoCreditoResource extends Resource
                 TextInput::make('dia_vencimento')
                     ->required()
                     ->numeric(),
+                DatePicker::make('vencimento')
+                    ->label('Vencimento do cartão'),
             ]);
     }
 
@@ -48,19 +54,29 @@ class CartaoCreditoResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('user.name')
+                TextColumn::make('users.name')
+                    ->label('Usuários')
+                    ->searchable()
+                    ->badge(),
+                TextColumn::make('bandeira.nome')
                     ->searchable(),
                 TextColumn::make('nome')
                     ->searchable(),
+
                 TextColumn::make('limite')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->money('BRL'),
                 TextColumn::make('dia_fechamento')
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('dia_vencimento')
                     ->numeric()
                     ->sortable(),
+                TextColumn::make('vencimento')
+                    ->date()
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

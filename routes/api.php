@@ -24,11 +24,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/transacoes/simular', [TransacaoController::class, 'simular']);
 
     Route::get('/faturas', [FaturaController::class, 'index']);
+    Route::get('/faturas/atual', [FaturaController::class, 'atual']);
     Route::get('/faturas/projetada', [FaturaController::class, 'projetada']);
+    Route::get('/faturas/todas', [FaturaController::class, 'todas']);
+    Route::get('/faturas/{fatura}', [FaturaController::class, 'show']);
+    Route::post('/faturas/{fatura}/pagar', [FaturaController::class, 'pagar']);
 
     Route::get('/projecao', ProjecaoController::class);
 
     Route::get('/categorias', CategoriaController::class);
+    Route::get('/categorias/arvore', [CategoriaController::class, 'arvore']);
+    Route::post('/categorias/{categoria}/mover', [CategoriaController::class, 'mover']);
 
     Route::get('/alertas', AlertaController::class);
 });

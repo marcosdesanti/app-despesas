@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Transacaos;
 
+use App\Enums\FormaPagamento;
 use App\Enums\StatusTransacao;
 use App\Enums\TipoTransacao;
 use App\Filament\Resources\Transacaos\Pages\ManageTransacaos;
@@ -35,10 +36,13 @@ class TransacaoResource extends Resource
                 Select::make('user_id')
                     ->relationship('user', 'name')
                     ->required(),
+
                 Select::make('conta_id')
-                    ->relationship('conta', 'id'),
+                    ->relationship('conta', 'nome'),
                 Select::make('cartao_id')
-                    ->relationship('cartao', 'id'),
+                    ->relationship('cartao', 'nome'),
+                Select::make('fatura_id')
+                    ->relationship('fatura', 'id'),
                 Select::make('tipo')
                     ->options(TipoTransacao::class)
                     ->required(),
@@ -48,12 +52,15 @@ class TransacaoResource extends Resource
                 DatePicker::make('data')
                     ->required(),
                 Select::make('categoria_id')
-                    ->relationship('categoria', 'id'),
+                    ->relationship('categoria', 'nome'),
                 TextInput::make('descricao'),
                 Select::make('status')
                     ->options(StatusTransacao::class)
                     ->default('pago')
                     ->required(),
+
+                Select::make('forma_pagamento')
+                    ->options(FormaPagamento::class),
                 Toggle::make('recorrente')
                     ->required(),
             ]);
@@ -65,23 +72,33 @@ class TransacaoResource extends Resource
             ->columns([
                 TextColumn::make('user.name')
                     ->searchable(),
-                TextColumn::make('conta.id')
-                    ->searchable(),
-                TextColumn::make('cartao.id')
-                    ->searchable(),
+
+                TextColumn::make('conta.nome')
+                    ->searchable()
+                    ->toggleable(),
+                TextColumn::make('cartao.nome')
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('tipo')
                     ->badge()
                     ->searchable(),
                 TextColumn::make('valor')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->money('BRL'),
                 TextColumn::make('data')
                     ->date()
                     ->sortable(),
-                TextColumn::make('categoria.id')
-                    ->searchable(),
+                TextColumn::make('categoria.nome')
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('descricao')
-                    ->searchable(),
+                    ->searchable()
+                    ->limit(30),
+                TextColumn::make('forma_pagamento')
+                    ->badge()
+                    ->toggleable(),
+
                 TextColumn::make('status')
                     ->badge()
                     ->searchable(),

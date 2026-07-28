@@ -14,6 +14,7 @@ class ProjecaoController extends Controller
     {
         $meses = (int) request('meses', 6);
         $projecao = $this->projecaoService->projetar(auth()->user(), min($meses, 12));
+
         return response()->json($projecao);
     }
 }

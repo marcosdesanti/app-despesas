@@ -2,13 +2,23 @@
 
 namespace App\Actions\Transacao;
 
-use App\Models\Parcela;
+use App\Models\Categoria;
 use App\Models\Transacao;
+use Illuminate\Validation\ValidationException;
 
 class CriarTransacaoAction
 {
     public function executar(array $data): Transacao
     {
+        if (isset($data['categoria_id'])) {
+            $cat = Categoria::find($data['categoria_id']);
+            if ($cat && $cat->isSintetica()) {
+                throw ValidationException::withMessages([
+                    'categoria_id' => 'Categorias sintéticas (com subcategorias) não podem receber lançamentos.',
+                ]);
+            }
+        }
+
         $transacao = Transacao::create([
             'user_id' => $data['user_id'],
             'conta_id' => $data['conta_id'] ?? null,

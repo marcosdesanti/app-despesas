@@ -15,6 +15,7 @@ class LimitePessoalController extends Controller
     public function index(): JsonResponse
     {
         $limite = $this->limiteService->calcular(auth()->user());
+
         return response()->json($limite->toArray());
     }
 

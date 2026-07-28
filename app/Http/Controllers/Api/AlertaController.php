@@ -13,6 +13,7 @@ class AlertaController extends Controller
     public function __invoke(): JsonResponse
     {
         $alertas = $this->alertaService->verificar(auth()->user());
+
         return response()->json($alertas);
     }
 }

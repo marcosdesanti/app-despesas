@@ -25,7 +25,7 @@ class AlertaService
         if ((float) $saldo->saldoDisponivelReal < 0) {
             $alertas[] = [
                 'tipo' => TipoAlerta::SaldoNegativo->value,
-                'mensagem' => 'Seu saldo disponível está negativo: R$ ' . $saldo->saldoDisponivelReal,
+                'mensagem' => 'Seu saldo disponível está negativo: R$ '.$saldo->saldoDisponivelReal,
                 'gravidade' => 'critico',
             ];
         }
@@ -45,7 +45,7 @@ class AlertaService
             }
         }
 
-        $faturas = $this->faturaService->calcularFaturaAtual($user);
+        $faturas = $this->faturaService->obterFaturaAtual($user);
         if ($faturas['total_geral'] > 0 && isset($configs[TipoAlerta::FaturaElevada->value])) {
             $config = $configs[TipoAlerta::FaturaElevada->value]->config ?? [];
             $porcentagem = $config['porcentagem'] ?? 30;

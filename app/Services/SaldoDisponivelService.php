@@ -9,6 +9,8 @@ use App\Models\User;
 
 class SaldoDisponivelService
 {
+    public function __construct(private FaturaService $faturaService) {}
+
     public function calcular(User $user, ?string $mesReferencia = null): SaldoDisponivelDTO
     {
         $mes = $mesReferencia ?? now()->format('Y-m');
@@ -29,9 +31,9 @@ class SaldoDisponivelService
             ->whereYear('data', (int) substr($mes, 0, 4))
             ->sum('valor');
 
-        $faturaAtual = $this->calcularFaturaAtual($user);
+        $faturaAtual = $this->faturaService->calcularFaturaAtual($user);
 
-        $faturaFutura = $this->calcularFaturaFutura($user, $mes);
+        $faturaFutura = $this->faturaService->calcularFaturaFutura($user, $mes);
 
         $saldoDisponivel = $saldoContas + $receitasPrevistas - $despesasFixas - $faturaAtual - $faturaFutura;
 
@@ -44,49 +46,5 @@ class SaldoDisponivelService
             totalFaturaFutura: number_format($faturaFutura, 2, '.', ''),
             dataCalculo: now()->toIso8601String(),
         );
-    }
-
-    private function calcularFaturaAtual(User $user): float
-    {
-        $total = 0;
-        foreach ($user->cartoesCredito as $cartao) {
-            $fechamento = $cartao->dia_fechamento;
-            $hoje = now()->day;
-            $mes = now()->month;
-            $ano = now()->year;
-
-            if ($hoje > $fechamento) {
-                $inicio = now()->setDate($ano, $mes, $fechamento + 1)->startOfDay();
-                $fim = now()->setDate($ano, $mes + 1, $fechamento)->endOfDay();
-            } else {
-                $inicio = now()->setDate($ano, $mes - 1, $fechamento + 1)->startOfDay();
-                $fim = now()->setDate($ano, $mes, $fechamento)->endOfDay();
-            }
-
-            $total += (float) $user->transacoes()
-                ->where('cartao_id', $cartao->id)
-                ->where('tipo', TipoTransacao::Despesa->value)
-                ->whereBetween('data', [$inicio, $fim])
-                ->sum('valor');
-        }
-        return $total;
-    }
-
-    private function calcularFaturaFutura(User $user, string $mesReferencia): float
-    {
-        $ano = (int) substr($mesReferencia, 0, 4);
-        $mes = (int) substr($mesReferencia, 5, 2);
-
-        $total = 0;
-        foreach ($user->cartoesCredito as $cartao) {
-            foreach ($cartao->transacoes as $transacao) {
-                foreach ($transacao->parcelas as $parcela) {
-                    if ($parcela->data_vencimento->year === $ano && $parcela->data_vencimento->month === $mes) {
-                        $total += (float) $parcela->valor;
-                    }
-                }
-            }
-        }
-        return $total;
     }
 }

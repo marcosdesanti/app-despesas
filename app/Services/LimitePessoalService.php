@@ -27,14 +27,23 @@ class LimitePessoalService
         $limitesPorCategoria = [];
         if ($limite) {
             foreach ($limite->limitesCategoria as $lc) {
-                $gasto = (float) $user->transacoes()
-                    ->where('categoria_id', $lc->categoria_id)
-                    ->whereMonth('data', (int) substr($mes, 5, 2))
-                    ->whereYear('data', (int) substr($mes, 0, 4))
-                    ->sum('valor');
+                $categoria = $lc->categoria;
+
+                $gasto = $categoria && $categoria->isSintetica()
+                    ? $categoria->totalAgregado(
+                        (int) substr($mes, 5, 2),
+                        (int) substr($mes, 0, 4),
+                        $user->id,
+                    )
+                    : (float) $user->transacoes()
+                        ->where('categoria_id', $lc->categoria_id)
+                        ->whereMonth('data', (int) substr($mes, 5, 2))
+                        ->whereYear('data', (int) substr($mes, 0, 4))
+                        ->sum('valor');
 
                 $limitesPorCategoria[] = [
-                    'categoria' => $lc->categoria->nome,
+                    'categoria' => $lc->categoria?->nome ?? 'Removida',
+                    'categoria_id' => $lc->categoria_id,
                     'limite' => (float) $lc->valor_limite,
                     'gasto' => $gasto,
                     'restante' => (float) $lc->valor_limite - $gasto,
