@@ -67,6 +67,8 @@ class ImportarNfce extends Page implements HasForms
             'chave_acesso' => $chave,
             'token' => (string) Str::uuid(),
             'status' => 'pending',
+            'estabelecimento_json' => [],
+            'itens_json' => [],
             'data_expiracao' => now()->addHour(),
         ]);
 
