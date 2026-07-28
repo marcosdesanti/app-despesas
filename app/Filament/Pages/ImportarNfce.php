@@ -36,11 +36,6 @@ class ImportarNfce extends Page implements HasForms
 
     public string $status = 'form';
 
-    public function mount(): void
-    {
-        $this->form->fill();
-    }
-
     public function form(Schema $form): Schema
     {
         return $form
