@@ -71,11 +71,15 @@ class CompraController extends Controller
 
     public function confirmar(ConfirmarCompraRequest $request): JsonResponse
     {
-        $compra = $this->confirmarService->confirmar(
-            $request->user(),
-            $request->token,
-            $request->validated(),
-        );
+        try {
+            $compra = $this->confirmarService->confirmar(
+                $request->user(),
+                $request->token,
+                $request->validated(),
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 409);
+        }
 
         return response()->json($compra->toArray(), 201);
     }
@@ -108,8 +112,6 @@ class CompraController extends Controller
             'estabelecimento_id' => $request->estabelecimento_id,
             'data_compra' => $request->data_compra ?? now(),
             'valor_total' => $request->valor_total,
-            'desconto' => $request->desconto ?? 0,
-            'forma_pagamento' => $request->forma_pagamento,
         ]);
 
         $compra->load(['estabelecimento', 'itens.produto']);

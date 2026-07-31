@@ -44,7 +44,7 @@ class CompraApiTest extends TestCase
     {
         $preview = NfcePreview::factory()->create([
             'user_id' => $this->user->id,
-            'status' => 'ready',
+            'status' => 'completed',
         ]);
 
         $response = $this->actingAs($this->user)
@@ -53,7 +53,7 @@ class CompraApiTest extends TestCase
         $response->assertStatus(200);
         $response->assertJson([
             'token' => $preview->token,
-            'status' => 'ready',
+            'status' => 'completed',
         ]);
     }
 
@@ -62,7 +62,7 @@ class CompraApiTest extends TestCase
         $outro = User::factory()->create();
         $preview = NfcePreview::factory()->create([
             'user_id' => $outro->id,
-            'status' => 'ready',
+            'status' => 'completed',
         ]);
 
         $response = $this->actingAs($this->user)
@@ -75,7 +75,7 @@ class CompraApiTest extends TestCase
     {
         $preview = NfcePreview::factory()->create([
             'user_id' => $this->user->id,
-            'status' => 'ready',
+            'status' => 'completed',
         ]);
 
         $response = $this->actingAs($this->user)

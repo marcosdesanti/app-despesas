@@ -10,7 +10,14 @@ class Estabelecimento extends Model
 {
     use HasFactory;
 
-    protected $fillable = ["nome", "nome_fiscal", "cnpj", "endereco"];
+    protected $fillable = ["nome", "nome_fiscal", "cnpj", "endereco", "telefone", "ultima_compra_data"];
+
+    protected function casts(): array
+    {
+        return [
+            "ultima_compra_data" => "date",
+        ];
+    }
 
     public function compras(): HasMany
     {

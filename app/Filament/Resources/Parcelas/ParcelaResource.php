@@ -46,6 +46,7 @@ class ParcelaResource extends Resource
                     ->required()
                     ->numeric(),
                 DatePicker::make('data_vencimento')
+                    ->displayFormat('d/m/Y')
                     ->required(),
             ]);
     }
@@ -66,7 +67,7 @@ class ParcelaResource extends Resource
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('data_vencimento')
-                    ->date()
+                    ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()

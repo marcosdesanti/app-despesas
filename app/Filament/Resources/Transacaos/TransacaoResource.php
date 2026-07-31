@@ -55,6 +55,7 @@ class TransacaoResource extends Resource
                     ->required()
                     ->numeric(),
                 DatePicker::make('data')
+                    ->displayFormat('d/m/Y')
                     ->required(),
                 Select::make('categoria_id')
                     ->relationship('categoria', 'nome'),
@@ -92,7 +93,7 @@ class TransacaoResource extends Resource
                     ->sortable()
                     ->money('BRL'),
                 TextColumn::make('data')
-                    ->date()
+                    ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('categoria.nome')
                     ->searchable()

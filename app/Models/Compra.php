@@ -9,9 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Compra extends Model
 {
     protected $fillable = [
-        "user_id", "estabelecimento_id", "transacao_id",
-        "data_compra", "valor_total", "desconto",
-        "forma_pagamento", "chave_acesso_nfce",
+        "user_id", "estabelecimento_id", "conta_id", "transacao_id",
+        "data_compra", "valor_total",
+        "chave_acesso_nfce",
+        "status",
     ];
 
     protected function casts(): array
@@ -19,9 +20,13 @@ class Compra extends Model
         return [
             "data_compra" => "date",
             "valor_total" => "decimal:2",
-            "desconto" => "decimal:2",
+            "status" => "string",
         ];
     }
+
+    public function scopeRascunho($q) { $q->where("status", "rascunho"); }
+    public function scopeConfirmada($q) { $q->where("status", "confirmada"); }
+    public function scopeBloqueada($q) { $q->where("status", "bloqueada"); }
 
     public function user(): BelongsTo
     {
@@ -31,6 +36,11 @@ class Compra extends Model
     public function estabelecimento(): BelongsTo
     {
         return $this->belongsTo(Estabelecimento::class);
+    }
+
+    public function conta(): BelongsTo
+    {
+        return $this->belongsTo(Conta::class);
     }
 
     public function transacao(): BelongsTo

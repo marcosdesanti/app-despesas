@@ -2,10 +2,15 @@
 
 namespace Tests\Feature\Nfce;
 
+use App\Jobs\FetchNfceXmlJob;
 use App\Models\NfcePreview;
 use App\Models\User;
+use App\Services\Nfce\NfceExtractorService;
+use App\Services\Nfce\NfceFetchService;
+use App\Services\Nfce\NfceHtmlParserService;
+use App\Services\Nfce\NfceParserService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class NfceImportIntegrationTest extends TestCase
@@ -17,40 +22,50 @@ class NfceImportIntegrationTest extends TestCase
         $user = User::factory()->create();
         $xml = file_get_contents(base_path('tests/Fixtures/nfce.xml'));
 
-        Http::fake([
-            'https://www.sefaz.rs.gov.br/*' => Http::response(
-                '<html><script>var xml = "' . base64_encode($xml) . '"</script></html>',
-                200
-            ),
+        $chave = '43200600012345678900550010000000011515100001';
+        $url = 'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=' . $chave;
+
+        // Step 1: Create preview and process job manually
+        $token = (string) Str::uuid();
+
+        NfcePreview::create([
+            'user_id' => $user->id,
+            'token' => $token,
+            'chave_acesso' => $chave,
+            'estabelecimento_json' => [],
+            'itens_json' => [],
+            'data_expiracao' => now()->addMinutes(30),
+            'status' => 'pending',
         ]);
 
-        // Passo 1: Preview
-        $response = $this->actingAs($user)
-            ->postJson('/api/compras/preview-nfce', [
-                'chave_acesso' => '35200600012345678900550010000000011515100001',
-            ]);
+        $html = '<html><script>var xml = "' . base64_encode($xml) . '"</script></html>';
 
-        $response->assertStatus(202);
-        $token = $response->json('token');
+        $fetchMock = $this->createMock(NfceFetchService::class);
+        $fetchMock->method('fetchUrl')->with($url)->willReturn($html);
 
-        // Processa o job manualmente
-        $job = new \App\Jobs\FetchNfceXmlJob(
+        $extractor = new NfceExtractorService(
+            app(NfceParserService::class),
+            app(NfceHtmlParserService::class),
+            $fetchMock,
+        );
+
+        $job = new FetchNfceXmlJob(
             $user->id,
-            'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=35200600012345678900550010000000011515100001',
+            $url,
             $token,
         );
-        $job->handle(app(\App\Services\Nfce\NfceExtractorService::class));
+        $job->handle($extractor);
 
-        // Passo 2: Buscar preview
+        // Step 2: Fetch preview
         $response = $this->actingAs($user)
             ->getJson("/api/compras/preview/{$token}");
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'ready',
+            'status' => 'completed',
         ]);
 
-        // Passo 3: Confirmar compra
+        // Step 4: Confirm compra
         $response = $this->actingAs($user)
             ->postJson('/api/compras/confirmar', [
                 'token' => $token,
@@ -65,7 +80,7 @@ class NfceImportIntegrationTest extends TestCase
         $this->assertEquals(83.30, (float) $response->json('valor_total'));
         $this->assertCount(3, $response->json('itens'));
 
-        // Passo 4: Preview foi marcado como usado
+        // Step 5: Preview marcado como usado
         $preview = NfcePreview::where('token', $token)->first();
         $this->assertEquals('used', $preview->status);
     }

@@ -30,7 +30,7 @@ class NfcePreviewFactory extends Factory
             'chave_acesso' => fake()->numerify('352006###########55##00##########115151##########'),
             'valor_total' => 125.40,
             'data_expiracao' => now()->addMinutes(30),
-            'status' => 'ready',
+            'status' => 'completed',
         ];
     }
 

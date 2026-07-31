@@ -40,6 +40,12 @@ class EstabelecimentoResource extends Resource
                     ->unique(ignoreRecord: true),
                 Forms\Components\TextInput::make('endereco')
                     ->maxLength(255),
+                Forms\Components\TextInput::make('telefone')
+                    ->label('Telefone')
+                    ->maxLength(20),
+                Forms\Components\DatePicker::make('ultima_compra_data')
+                    ->label('Última compra')
+                    ->displayFormat('d/m/Y'),
             ]);
     }
 
@@ -51,6 +57,11 @@ class EstabelecimentoResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('cnpj')
                     ->searchable(),
+                Tables\Columns\TextColumn::make('telefone')
+                    ->label('Telefone'),
+                Tables\Columns\TextColumn::make('ultima_compra_data')
+                    ->label('Última compra')
+                    ->date('d/m/Y'),
                 Tables\Columns\TextColumn::make('compras_count')
                     ->label('Compras')
                     ->counts('compras'),

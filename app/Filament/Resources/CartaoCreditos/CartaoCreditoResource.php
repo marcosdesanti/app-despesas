@@ -51,7 +51,8 @@ class CartaoCreditoResource extends Resource
                     ->required()
                     ->numeric(),
                 DatePicker::make('vencimento')
-                    ->label('Vencimento do cartão'),
+                    ->label('Vencimento do cartão')
+                    ->displayFormat('d/m/Y'),
             ]);
     }
 
@@ -79,7 +80,7 @@ class CartaoCreditoResource extends Resource
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('vencimento')
-                    ->date()
+                    ->date('d/m/Y')
                     ->sortable()
                     ->toggleable(),
                 TextColumn::make('created_at')

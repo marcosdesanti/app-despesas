@@ -21,7 +21,7 @@ class ConfirmarCompraServiceTest extends TestCase
         $user = User::factory()->create();
         $preview = NfcePreview::factory()->create([
             'user_id' => $user->id,
-            'status' => 'ready',
+            'status' => 'completed',
         ]);
 
         $service = app(ConfirmarCompraService::class);
@@ -40,7 +40,7 @@ class ConfirmarCompraServiceTest extends TestCase
         $user = User::factory()->create();
         $preview = NfcePreview::factory()->create([
             'user_id' => $user->id,
-            'status' => 'ready',
+            'status' => 'completed',
             'estabelecimento_json' => [
                 'cnpj' => '11222333000181',
                 'nome' => 'SUPERMERCADO BOM PRECO',
@@ -70,7 +70,7 @@ class ConfirmarCompraServiceTest extends TestCase
 
         $preview = NfcePreview::factory()->create([
             'user_id' => $user->id,
-            'status' => 'ready',
+            'status' => 'completed',
             'estabelecimento_json' => [
                 'cnpj' => '11222333000181',
                 'nome' => 'SUPERMERCADO BOM PRECO',
@@ -99,7 +99,7 @@ class ConfirmarCompraServiceTest extends TestCase
 
         $preview = NfcePreview::factory()->create([
             'user_id' => $user->id,
-            'status' => 'ready',
+            'status' => 'completed',
             'estabelecimento_json' => [
                 'cnpj' => '11222333000181',
                 'nome' => 'MERCADO TESTE',
@@ -137,7 +137,7 @@ class ConfirmarCompraServiceTest extends TestCase
 
         $preview = NfcePreview::factory()->create([
             'user_id' => $user->id,
-            'status' => 'ready',
+            'status' => 'completed',
             'estabelecimento_json' => [
                 'cnpj' => '11222333000181',
                 'nome' => 'MERCADO TESTE',
@@ -187,7 +187,7 @@ class ConfirmarCompraServiceTest extends TestCase
         $outro = User::factory()->create();
         $preview = NfcePreview::factory()->create([
             'user_id' => $outro->id,
-            'status' => 'ready',
+            'status' => 'completed',
         ]);
 
         $service = app(ConfirmarCompraService::class);

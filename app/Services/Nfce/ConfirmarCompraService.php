@@ -31,8 +31,15 @@ class ConfirmarCompraService
             throw new \RuntimeException('Preview expirado. Faça uma nova importação.');
         }
 
-        if (!$preview->isReady()) {
+        if (!$preview->isCompleted()) {
             throw new \RuntimeException('Preview ainda não está pronto.');
+        }
+
+        if ($preview->chave_acesso) {
+            $existente = Compra::where('chave_acesso_nfce', $preview->chave_acesso)->first();
+            if ($existente) {
+                throw new \RuntimeException('Esta NFC-e já foi importada. Compra #' . $existente->id . ' já registrada com esta chave de acesso.');
+            }
         }
 
         return DB::transaction(function () use ($user, $preview, $dados) {
@@ -44,7 +51,6 @@ class ConfirmarCompraService
                 'transacao_id' => null,
                 'data_compra' => now(),
                 'valor_total' => $preview->valor_total,
-                'desconto' => 0,
                 'chave_acesso_nfce' => $preview->chave_acesso,
             ]);
 

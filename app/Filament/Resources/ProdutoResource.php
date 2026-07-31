@@ -45,6 +45,17 @@ class ProdutoResource extends Resource
                     ->label('Categoria')
                     ->relationship('categoria', 'nome')
                     ->nullable(),
+                Forms\Components\Select::make('ultimo_estabelecimento_id')
+                    ->label('Último estabelecimento')
+                    ->relationship('ultimoEstabelecimento', 'nome')
+                    ->nullable(),
+                Forms\Components\TextInput::make('ultimo_preco')
+                    ->label('Último preço')
+                    ->numeric()
+                    ->step(0.01),
+                Forms\Components\DatePicker::make('ultima_compra_data')
+                    ->label('Última compra')
+                    ->displayFormat('d/m/Y'),
             ]);
     }
 
@@ -59,9 +70,17 @@ class ProdutoResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('categoria.nome')
                     ->label('Categoria'),
+                Tables\Columns\TextColumn::make('ultimo_estabelecimento.nome')
+                    ->label('Último estabelecimento'),
+                Tables\Columns\TextColumn::make('ultimo_preco')
+                    ->label('Último preço')
+                    ->money('BRL'),
+                Tables\Columns\TextColumn::make('ultima_compra_data')
+                    ->label('Última compra')
+                    ->date('d/m/Y'),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Cadastro')
-                    ->date(),
+                    ->date('d/m/Y'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('categoria')

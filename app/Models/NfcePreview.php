@@ -14,7 +14,7 @@ class NfcePreview extends Model
 
     protected $fillable = [
         'user_id', 'token', 'estabelecimento_json', 'itens_json',
-        'chave_acesso', 'valor_total', 'data_expiracao', 'status', 'error_message',
+        'chave_acesso', 'valor_total', 'forma_pagamento', 'data_expiracao', 'status', 'error_message',
     ];
 
     protected function casts(): array
@@ -32,13 +32,23 @@ class NfcePreview extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function isReady(): bool
+    public function isCompleted(): bool
     {
-        return $this->status === 'ready';
+        return $this->status === 'completed';
+    }
+
+    public function isProcessing(): bool
+    {
+        return $this->status === 'processing';
     }
 
     public function isExpired(): bool
     {
         return $this->status === 'expired' || $this->data_expiracao->isPast();
+    }
+
+    public function isError(): bool
+    {
+        return $this->status === 'error';
     }
 }

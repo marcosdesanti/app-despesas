@@ -13,15 +13,22 @@ class CompraService
         if (!empty($dados['cnpj'])) {
             $estabelecimento = Estabelecimento::where('cnpj', $dados['cnpj'])->first();
             if ($estabelecimento) {
+                if (!empty($dados['telefone']) && empty($estabelecimento->telefone)) {
+                    $estabelecimento->update(['telefone' => $dados['telefone']]);
+                }
                 return $estabelecimento;
             }
         }
 
+        $nomeFantasia = $dados['nome_fantasia'] ?? $dados['nome'] ?? 'Desconhecido';
+        $nomeFiscal = $dados['nome_fiscal'] ?? $dados['nome'] ?? null;
+
         return Estabelecimento::create([
-            'nome' => $dados['nome'] ?? 'Desconhecido',
-            'nome_fiscal' => $dados['nome_fiscal'] ?? null,
+            'nome' => $nomeFantasia,
+            'nome_fiscal' => $nomeFiscal,
             'cnpj' => $dados['cnpj'] ?? null,
             'endereco' => $dados['endereco'] ?? null,
+            'telefone' => $dados['telefone'] ?? null,
         ]);
     }
 

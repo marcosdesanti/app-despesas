@@ -50,8 +50,10 @@ class FaturaResource extends Resource
                     ->minValue(2020)
                     ->maxValue(2035),
                 DatePicker::make('data_fechamento')
+                    ->displayFormat('d/m/Y')
                     ->required(),
                 DatePicker::make('data_vencimento')
+                    ->displayFormat('d/m/Y')
                     ->required(),
                 TextInput::make('valor_total')
                     ->required()
@@ -60,7 +62,8 @@ class FaturaResource extends Resource
                 TextInput::make('valor_pago')
                     ->numeric()
                     ->default(0),
-                DatePicker::make('data_pagamento'),
+                DatePicker::make('data_pagamento')
+                    ->displayFormat('d/m/Y'),
                 Select::make('status')
                     ->options(StatusFatura::class)
                     ->default('aberta')
@@ -82,7 +85,7 @@ class FaturaResource extends Resource
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('data_vencimento')
-                    ->date()
+                    ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('valor_total')
                     ->numeric()
@@ -129,6 +132,7 @@ class FaturaResource extends Resource
                             ->numeric()
                             ->default(fn (Fatura $record): float => $record->saldo_pendente),
                         DatePicker::make('data_pagamento')
+                            ->displayFormat('d/m/Y')
                             ->required()
                             ->default(now()),
                     ])

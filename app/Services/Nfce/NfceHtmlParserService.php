@@ -204,12 +204,16 @@ class NfceHtmlParserService
         $itens = $this->extrairItensResumida($xpath);
         $valorTotal = $this->extrairValorTotalResumida($xpath);
         $chaveAcesso = $this->extrairChaveAcessoResumida($xpath);
+        $formaPagamento = $this->extrairFormaPagamentoResumida($xpath);
+        $telefone = $this->extrairTelefoneResumida($xpath);
 
         return [
             'estabelecimento' => $estabelecimento,
             'itens' => $itens,
             'valor_total' => $valorTotal,
             'chave_acesso' => $chaveAcesso,
+            'forma_pagamento' => $formaPagamento,
+            'telefone' => $telefone,
         ];
     }
 
@@ -303,18 +307,43 @@ class NfceHtmlParserService
             $linhas = $xpath->query(".//div[@id='linhaTotal']", $totalDivs->item(0));
             foreach ($linhas as $linha) {
                 $texto = trim($linha->textContent);
-                if (preg_match('/Valor a pagar.*?([\d\.]+,\d{2})/', $texto, $m)) {
+                if (preg_match('/Valor a pagar.*?([\d.]+,\d{2})/s', $texto, $m)) {
                     return (float) str_replace(['.', ','], ['', '.'], $m[1]);
                 }
             }
             foreach ($linhas as $linha) {
                 $texto = trim($linha->textContent);
-                if (preg_match('/Valor total.*?([\d\.]+,\d{2})/', $texto, $m)) {
+                if (preg_match('/Valor total.*?([\d.]+,\d{2})/s', $texto, $m)) {
                     return (float) str_replace(['.', ','], ['', '.'], $m[1]);
                 }
             }
         }
         return 0;
+    }
+
+    private function extrairFormaPagamentoResumida(DOMXPath $xpath): string
+    {
+        $totalDivs = $xpath->query("//div[@id='totalNota']");
+        if ($totalDivs->length === 0) return '';
+        $linhas = $xpath->query(".//div[@id='linhaTotal']", $totalDivs->item(0));
+        foreach ($linhas as $linha) {
+            $texto = trim($linha->textContent);
+            if (preg_match('/(Cartão|Dinheiro|Pix|Boleto|Crédito|Débito)/ui', $texto, $m)) {
+                return $m[1];
+            }
+        }
+        return '';
+    }
+
+    private function extrairTelefoneResumida(DOMXPath $xpath): string
+    {
+        $nodes = $xpath->query("//div[@id='u20']");
+        if ($nodes->length === 0) return '';
+        $texto = $nodes->item(0)->textContent;
+        if (preg_match('/\b(\d{2}\s*\d{4,5}-?\d{4})\b/', $texto, $m)) {
+            return preg_replace('/\D/', '', $m[1]);
+        }
+        return '';
     }
 
     private function extrairChaveAcessoResumida(DOMXPath $xpath): string
