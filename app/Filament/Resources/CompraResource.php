@@ -4,6 +4,8 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CompraResource\Pages;
 use App\Models\Compra;
+use App\Models\NfceImportLog;
+use App\Models\NfcePreview;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -165,14 +167,40 @@ class CompraResource extends Resource
                             $record->transacao->delete();
                         }
                         $record->itens()->delete();
+                        self::deleteRelatedImportData($record);
                         $record->delete();
                     }),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->using(function (\Filament\Actions\DeleteBulkAction $action, \Illuminate\Database\Eloquent\Collection $records): void {
+                            $records->each(function (Compra $record): void {
+                                $record->loadMissing('transacao.parcelas');
+                                if ($record->transacao) {
+                                    $record->transacao->parcelas()->delete();
+                                    $record->transacao->delete();
+                                }
+                                $record->itens()->delete();
+                                self::deleteRelatedImportData($record);
+                                $record->delete();
+                            });
+                        }),
                 ]),
             ]);
+    }
+
+    public static function deleteRelatedImportData(Compra $compra): void
+    {
+        if (! $compra->chave_acesso_nfce) {
+            return;
+        }
+
+        $tokens = NfcePreview::where('chave_acesso', $compra->chave_acesso_nfce)->pluck('token');
+        NfcePreview::where('chave_acesso', $compra->chave_acesso_nfce)->delete();
+        NfceImportLog::whereIn('token', $tokens)
+            ->where('status', '!=', 'error')
+            ->delete();
     }
 
     public static function getPages(): array
