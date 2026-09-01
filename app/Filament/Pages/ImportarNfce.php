@@ -67,6 +67,7 @@ class ImportarNfce extends Page implements HasForms
                         ->description('Cole o link da NFC-e')
                         ->schema([
                             TextInput::make('url')
+                                ->id('nfce-url')
                                 ->label('Link da NFC-e')
                                 ->placeholder('https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=432...')
                                 ->required()
