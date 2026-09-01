@@ -13,7 +13,6 @@ export function initScanner(containerId, inputSelector) {
             try {
                 await scanner.stop();
             } catch (e) {
-                // câmera já encerrada
             }
             scanner.clear();
             scanner = null;
@@ -37,8 +36,10 @@ export function initScanner(containerId, inputSelector) {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 250, height: 250 } },
         (decodedText) => {
-            input.value = decodedText;
-            input.dispatchEvent(new Event('input', { bubbles: true }));
+            if (input) {
+                input.value = decodedText;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
             if (window.Livewire) {
                 window.Livewire.find(
                     document.querySelector('[wire\\:snapshot]')?.__livewire?.id ?? null
@@ -49,5 +50,6 @@ export function initScanner(containerId, inputSelector) {
         () => {},
     ).catch((err) => {
         container.textContent = 'Não foi possível abrir a câmera: ' + err;
+        scanner = null;
     });
 }
