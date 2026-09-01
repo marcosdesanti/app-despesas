@@ -20,7 +20,9 @@ class CompraService
             }
         }
 
-        $nomeFantasia = $dados['nome_fantasia'] ?? $dados['nome'] ?? 'Desconhecido';
+        $nomeFantasia = !empty($dados['nome_fantasia'])
+            ? $dados['nome_fantasia']
+            : (!empty($dados['nome']) ? $dados['nome'] : 'Desconhecido');
         $nomeFiscal = $dados['nome_fiscal'] ?? $dados['nome'] ?? null;
 
         return Estabelecimento::create([

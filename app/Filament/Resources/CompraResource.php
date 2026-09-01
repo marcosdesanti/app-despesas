@@ -55,7 +55,9 @@ class CompraResource extends Resource
             ->schema([
                 Forms\Components\Select::make('estabelecimento_id')
                     ->label('Estabelecimento')
-                    ->options(fn () => \App\Models\Estabelecimento::pluck('nome', 'id'))
+                    ->options(fn () => \App\Models\Estabelecimento::query()->get()->mapWithKeys(
+                        fn (\App\Models\Estabelecimento $e) => [$e->id => $e->nome ?: $e->nome_fiscal],
+                    ))
                     ->searchable()
                     ->preload()
                     ->required(),

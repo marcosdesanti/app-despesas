@@ -10,6 +10,7 @@ use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\View;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -122,7 +123,7 @@ class NfceImportLogResource extends Resource
                     ]),
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
+                ViewAction::make(),
             ]);
     }
 

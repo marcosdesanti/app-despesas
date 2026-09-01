@@ -7,6 +7,10 @@ use App\Jobs\FetchNfceXmlJob;
 use App\Models\NfcePreview;
 use BackedEnum;
 use Filament\Forms;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -106,7 +110,7 @@ class NfcePreviewResource extends Resource
                     ->options(fn () => self::getStatusOptions()),
             ])
             ->actions([
-                Tables\Actions\Action::make('reprocessar')
+                Action::make('reprocessar')
                     ->label('Reprocessar')
                     ->icon('heroicon-m-arrow-path')
                     ->color('warning')
@@ -123,12 +127,12 @@ class NfcePreviewResource extends Resource
                             ->success()
                             ->send();
                     }),
-                Tables\Actions\DeleteAction::make()
+                DeleteAction::make()
                     ->label('Excluir'),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
