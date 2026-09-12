@@ -24,17 +24,24 @@ class NfceExtractorService
 
         if (str_contains($html, 'btnVisualizarAbas')) {
             $logger?->info('Formato SP detectado, tentando POST para página completa...');
-            try {
-                $completaHtml = $this->fetchService->fetchCompletaSp($url);
-                $result = $this->htmlParser->parse($completaHtml);
-                if (!empty($result['itens'])) {
-                    $logger?->info('Página completa obtida com sucesso via POST, EAN extraído');
-                    return $result;
+            $result = $this->htmlParser->parse($html);
+
+            if (!empty($result['itens'])) {
+                try {
+                    $completaHtml = $this->fetchService->fetchCompletaSp($url);
+                    $completa = $this->htmlParser->parse($completaHtml);
+                    if (!empty($completa['itens'])) {
+                        $result['itens'] = $this->mergeEan($result['itens'], $completa['itens']);
+                        $logger?->info('EAN extraído via página completa para ' . count($completa['itens']) . ' itens');
+                    } else {
+                        $logger?->warning('POST retornou página sem itens (possível captcha), mantendo resumida...');
+                    }
+                } catch (\Throwable $e) {
+                    $logger?->warning('POST para página completa falhou: ' . $e->getMessage() . ', mantendo resumida...');
                 }
-                $logger?->warning('POST retornou página sem itens (possível captcha), tentando resumida...');
-            } catch (\Throwable $e) {
-                $logger?->warning('POST para página completa falhou: ' . $e->getMessage());
             }
+
+            return $result;
         }
 
         if (str_contains($html, 'id="tabResult"')) {
@@ -43,6 +50,23 @@ class NfceExtractorService
         }
 
         throw new \RuntimeException('Formato de NFC-e não reconhecido.');
+    }
+
+    private function mergeEan(array $resumidaItens, array $completaItens): array
+    {
+        $eanPorNome = [];
+        foreach ($completaItens as $item) {
+            $nome = $item['nome'] ?? '';
+            if ($nome !== '' && !empty($item['ean']) && !isset($eanPorNome[$nome])) {
+                $eanPorNome[$nome] = $item['ean'];
+            }
+        }
+
+        foreach ($resumidaItens as $index => $item) {
+            $resumidaItens[$index]['ean'] = $eanPorNome[$item['nome'] ?? ''] ?? ($completaItens[$index]['ean'] ?? null);
+        }
+
+        return $resumidaItens;
     }
 
     private function tryExtractXml(string $html): ?string

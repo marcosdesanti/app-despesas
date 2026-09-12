@@ -195,4 +195,46 @@ class FetchNfceXmlJobTest extends TestCase
         $this->assertCount(27, $preview->itens_json);
         $this->assertEquals(273.48, (float) $preview->valor_total);
     }
+
+    public function test_job_sp_merge_ean_da_pagina_completa_na_resumida(): void
+    {
+        $user = User::factory()->create();
+        $token = (string) Str::uuid();
+
+        NfcePreview::factory()->create([
+            'user_id' => $user->id,
+            'token' => $token,
+            'status' => 'pending',
+        ]);
+
+        $spHtml = file_get_contents(base_path('tests/Fixtures/nfce-sp.html'));
+        $completaHtml = file_get_contents(base_path('tests/Fixtures/nfce-sp-v400-completa.html'));
+        if ($spHtml === false || $completaHtml === false) {
+            $this->markTestSkipped('Fixtures SP v400 not found');
+        }
+
+        $fetchMock = $this->createMock(NfceFetchService::class);
+        $fetchMock->method('fetchUrl')->willReturn($spHtml);
+        $fetchMock->method('fetchCompletaSp')->willReturn($completaHtml);
+
+        $extractor = new NfceExtractorService(
+            app(NfceParserService::class),
+            app(NfceHtmlParserService::class),
+            $fetchMock,
+        );
+
+        $job = new FetchNfceXmlJob($user->id, 'https://www.nfce.fazenda.sp.gov.br/teste', $token);
+        $job->handle($extractor);
+
+        $preview = NfcePreview::where('token', $token)->first();
+
+        $this->assertNotNull($preview);
+        $this->assertEquals('completed', $preview->status, 'Error: ' . ($preview->error_message ?? 'none'));
+        $this->assertCount(27, $preview->itens_json);
+        $itens = $preview->itens_json;
+        $this->assertEquals('7891527039351', $itens[0]['ean'] ?? null, 'EAN do primeiro item não mergeado');
+        $this->assertEquals('7891164018764', $itens[1]['ean'] ?? null, 'EAN do segundo item não mergeado');
+        $this->assertEquals('68232065000600', $preview->estabelecimento_json['cnpj'], 'Resumida deve permanecer como base');
+        $this->assertEquals(273.48, (float) $preview->valor_total, 'Valor total da resumida preservado');
+    }
 }

@@ -25,36 +25,76 @@ class NfceFetchService
 
     public function fetchCompletaSp(string $url): string
     {
-        $html = $this->fetchUrl($url);
+        $jar = new \GuzzleHttp\Cookie\CookieJar;
+
+        $client = Http::timeout(30)
+            ->withOptions(['cookies' => $jar])
+            ->withUserAgent('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36')
+            ->withHeaders([
+                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language' => 'pt-BR,pt;q=0.9',
+            ]);
+
+        $html = $client->get($url)->body();
 
         $viewstate = $this->extractInputValue($html, '__VIEWSTATE');
         $eventValidation = $this->extractInputValue($html, '__EVENTVALIDATION');
         $viewStateGenerator = $this->extractInputValue($html, '__VIEWSTATEGENERATOR');
 
-        $action = $this->extractFormAction($html, $url);
-        $postUrl = $action ?: $url;
+        $action = $this->extractFormAction($html);
 
-        $postResponse = Http::timeout(30)
-            ->withUserAgent('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36')
-            ->withHeaders([
-                'Content-Type' => 'application/x-www-form-urlencoded',
-                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                'Accept-Language' => 'pt-BR,pt;q=0.9',
-            ])
-            ->asForm()
-            ->post($postUrl, [
-                '__VIEWSTATE' => $viewstate,
-                '__EVENTVALIDATION' => $eventValidation,
-                '__VIEWSTATEGENERATOR' => $viewStateGenerator,
-                '__EVENTTARGET' => 'btnVisualizarAbas',
-                '__EVENTARGUMENT' => '',
-            ]);
-
-        if ($postResponse->failed()) {
-            throw new \RuntimeException('Falha ao carregar visão completa SP: HTTP ' . $postResponse->status());
+        if ($action === '') {
+            throw new \RuntimeException('Não foi possível determinar o destino do POST da visão completa SP.');
         }
 
-        return $postResponse->body();
+        $query = parse_url($url, PHP_URL_QUERY) ?: '';
+
+        foreach ($this->resolvePostTargets($url, $action, $query) as $postUrl) {
+            $postResponse = $client
+                ->withHeaders(['Content-Type' => 'application/x-www-form-urlencoded'])
+                ->asForm()
+                ->post($postUrl, [
+                    '__VIEWSTATE' => $viewstate,
+                    '__EVENTVALIDATION' => $eventValidation,
+                    '__VIEWSTATEGENERATOR' => $viewStateGenerator,
+                    '__EVENTTARGET' => 'btnVisualizarAbas',
+                    '__EVENTARGUMENT' => '',
+                ]);
+
+            if ($postResponse->failed()) {
+                continue;
+            }
+
+            $body = $postResponse->body();
+
+            if (str_contains($body, 'Página não encontrada') || trim($body) === '') {
+                continue;
+            }
+
+            return $body;
+        }
+
+        throw new \RuntimeException('Falha ao carregar visão completa SP.');
+    }
+
+    private function resolvePostTargets(string $url, string $action, string $query): array
+    {
+        if (str_starts_with($action, 'http')) {
+            return [$action];
+        }
+
+        $domain = parse_url($url, PHP_URL_SCHEME) . '://' . parse_url($url, PHP_URL_HOST);
+        $trimmed = ltrim($action, '/');
+        $withQuery = fn (string $candidate): string => str_contains($candidate, '?')
+            ? $candidate
+            : ($query !== '' ? $candidate . '?' . $query : $candidate);
+
+        return [
+            $withQuery(rtrim(dirname($url), '/') . '/' . $trimmed),
+            $withQuery($domain . '/NFCeConsultaPublica/Paginas/' . $trimmed),
+            $withQuery($domain . '/' . $trimmed),
+            $withQuery($url),
+        ];
     }
 
     public static function buildUrlFromChave(string $chaveAcesso): string
@@ -78,13 +118,9 @@ class NfceFetchService
         return $m[1] ?? '';
     }
 
-    private function extractFormAction(string $html, string $currentUrl): string
+    private function extractFormAction(string $html): string
     {
         preg_match('/<form[^>]*action="([^"]+)"/', $html, $m);
-        if (empty($m[1])) return '';
-        $action = $m[1];
-        if (str_starts_with($action, 'http')) return $action;
-        $base = dirname($currentUrl);
-        return $base . '/' . ltrim($action, '/');
+        return $m[1] ?? '';
     }
 }
