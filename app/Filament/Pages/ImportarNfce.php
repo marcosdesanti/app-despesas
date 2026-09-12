@@ -10,6 +10,7 @@ use App\Services\Compra\FinalizarCompraService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -49,6 +50,8 @@ class ImportarNfce extends Page implements HasForms
     public ?int $categoria_id = null;
     public ?int $numero_parcelas = 1;
     public ?string $data_compra = null;
+
+    public array $itens = [];
 
     public function mount(): void
     {
@@ -96,6 +99,24 @@ class ImportarNfce extends Page implements HasForms
                         ->icon('heroicon-m-check')
                         ->description('Configure a importação')
                         ->schema([
+                            Repeater::make('itens')
+                                ->label('Produtos da nota')
+                                ->helperText('Preencha o código de barras (EAN) quando a importação não trouxer automaticamente.')
+                                ->schema([
+                                    TextInput::make('nome')
+                                        ->label('Produto')
+                                        ->disabled()
+                                        ->dehydrated(),
+                                    TextInput::make('ean')
+                                        ->label('Código de barras (EAN)')
+                                        ->numeric()
+                                        ->maxLength(14)
+                                        ->placeholder('Ex.: 7891000100101'),
+                                ])
+                                ->columns(2)
+                                ->reorderable(false)
+                                ->addable(false)
+                                ->deletable(false),
                             DatePicker::make('data_compra')
                                 ->label('Data da compra')
                                 ->displayFormat('d/m/Y')
@@ -165,17 +186,37 @@ class ImportarNfce extends Page implements HasForms
             $this->url,
             $this->preview->token,
         );
+
+        $this->itens = [];
+    }
+
+    protected function fillItens(): void
+    {
+        $this->itens = collect($this->preview?->itens_json ?? [])
+            ->map(fn (array $item) => [
+                'nome' => $item['nome'],
+                'ean' => $item['ean'] ?? null,
+            ])
+            ->all();
     }
 
     public function verificarPreview(): void
     {
         if (!$this->preview) return;
         $this->preview->refresh();
+        $this->fillItens();
     }
 
     public function finalizar(): void
     {
         $dados = $this->form->getState();
+
+        $itens = collect($dados['itens'] ?? []);
+
+        $eanProdutos = $itens
+            ->filter(fn (array $item) => !empty($item['ean']))
+            ->pluck('ean', 'nome')
+            ->all();
 
         $service = app(FinalizarCompraService::class);
         try {
@@ -184,6 +225,7 @@ class ImportarNfce extends Page implements HasForms
                 'categoria_id' => $dados['categoria_id'] ?? $this->categoria_id,
                 'numero_parcelas' => $dados['numero_parcelas'] ?? 1,
                 'data_compra' => $dados['data_compra'] ?? now()->toDateString(),
+                'ean_produtos' => $eanProdutos,
             ]);
         } catch (\RuntimeException $e) {
             Notification::make()

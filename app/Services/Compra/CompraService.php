@@ -46,6 +46,22 @@ class CompraService
             }
         }
 
+        $produto = Produto::where('user_id', $user->id)
+            ->where('nome', $dadosItem['nome'])
+            ->first();
+
+        if ($produto) {
+            if (!empty($dadosItem['ean']) && $produto->ean === null) {
+                $produto->update(['ean' => $dadosItem['ean']]);
+            }
+
+            if ($categoriaId !== null) {
+                $produto->update(['categoria_produto_id' => $categoriaId]);
+            }
+
+            return $produto;
+        }
+
         return Produto::create([
             'user_id' => $user->id,
             'nome' => $dadosItem['nome'],

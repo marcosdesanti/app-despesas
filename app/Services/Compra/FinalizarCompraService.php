@@ -62,8 +62,10 @@ class FinalizarCompraService
             ]);
 
             $categorias = $dados['categorias_produtos'] ?? [];
+            $eans = $dados['ean_produtos'] ?? [];
 
             foreach ($preview->itens_json as $item) {
+                $item['ean'] = $eans[$item['nome']] ?? $item['ean'] ?? null;
                 $categoriaProdutoId = $categorias[$item['nome']] ?? null;
                 $produto = $this->compraService->buscarOuCriarProduto($user, $item, $categoriaProdutoId);
 

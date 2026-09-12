@@ -80,6 +80,11 @@ class NfceImportIntegrationTest extends TestCase
         $this->assertEquals(83.30, (float) $response->json('valor_total'));
         $this->assertCount(3, $response->json('itens'));
 
+        // EANs extraídos do XML (cEAN) persistidos nos produtos
+        $this->assertSame('7891000100101', \App\Models\Produto::where('nome', 'ARROZ TIO JOAO 5KG')->first()->ean);
+        $this->assertSame('7892000200202', \App\Models\Produto::where('nome', 'FEIJAO CARIOCA TIPO 1KG')->first()->ean);
+        $this->assertNull(\App\Models\Produto::where('nome', 'PAO FRANCES KG')->first()->ean);
+
         // Step 5: Preview marcado como usado
         $preview = NfcePreview::where('token', $token)->first();
         $this->assertEquals('used', $preview->status);
