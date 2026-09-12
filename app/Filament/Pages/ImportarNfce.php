@@ -251,7 +251,7 @@ class ImportarNfce extends Page implements HasForms
             $this->preview = null;
         }
         $this->url = '';
-        $this->redirect(request()->url());
+        $this->redirect(static::getUrl());
     }
 
     protected function extrairChave(string $url): ?string
