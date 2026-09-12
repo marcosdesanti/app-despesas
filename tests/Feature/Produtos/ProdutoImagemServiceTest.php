@@ -92,6 +92,49 @@ class ProdutoImagemServiceTest extends TestCase
         $this->assertSame('/storage/ja-tem.jpg', $produto->fresh()->imagem);
     }
 
+    public function test_url_para_armazenar_normaliza_local_absoluta_para_relativa(): void
+    {
+        $this->assertSame(
+            '/storage/produtos/7891515496357.jpg',
+            ProdutoImagemService::urlImagemParaArmazenar('http://localhost/storage/produtos/7891515496357.jpg'),
+        );
+        $this->assertSame(
+            '/storage/produtos/outra.jpg',
+            ProdutoImagemService::urlImagemParaArmazenar('http://192.168.0.10:8000/storage/produtos/outra.jpg'),
+        );
+        $this->assertSame(
+            'https://cdn.externo.com.br/foto.jpg',
+            ProdutoImagemService::urlImagemParaArmazenar('https://cdn.externo.com.br/foto.jpg'),
+        );
+        $this->assertNull(ProdutoImagemService::urlImagemParaArmazenar(null));
+    }
+
+    public function test_url_para_exibicao_resolve_local_para_absoluta_do_host(): void
+    {
+        $this->assertSame(
+            'http://localhost/storage/produtos/7891515496357.jpg',
+            ProdutoImagemService::urlParaExibicao('/storage/produtos/7891515496357.jpg'),
+        );
+        $this->assertSame(
+            'https://cdn.externo.com.br/foto.jpg',
+            ProdutoImagemService::urlParaExibicao('https://cdn.externo.com.br/foto.jpg'),
+        );
+        $this->assertNull(ProdutoImagemService::urlParaExibicao(null));
+    }
+
+    public function test_reconciliar_normaliza_url_local_absoluta_para_relativa(): void
+    {
+        Storage::fake('public');
+
+        $data = ProdutoImagemService::reconciliarImagem([
+            'nome' => 'PAO FRANCES KG',
+            'imagem_arquivo' => null,
+            'imagem_url' => 'http://localhost/storage/produtos/antiga.jpg',
+        ]);
+
+        $this->assertSame('/storage/produtos/antiga.jpg', $data['imagem']);
+    }
+
     public function test_definir_por_url_grava_url_valida_e_rejeita_invalida(): void
     {
         Http::fake([

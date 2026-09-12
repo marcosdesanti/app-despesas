@@ -12,11 +12,12 @@ class EditProduto extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        if ($this->record !== null
-            && filled($this->record->imagem)
-            && ! str_starts_with($this->record->imagem, '/storage/')
-        ) {
-            $data['imagem_url'] = $this->record->imagem;
+        if ($this->record !== null && filled($this->record->imagem)) {
+            if (str_starts_with($this->record->imagem, 'http')) {
+                $data['imagem_url'] = $this->record->imagem;
+            } elseif (str_starts_with($this->record->imagem, '/storage/')) {
+                $data['imagem_arquivo'] = substr($this->record->imagem, strlen('/storage/'));
+            }
         }
 
         return $data;

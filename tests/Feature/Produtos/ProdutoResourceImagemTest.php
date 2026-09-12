@@ -3,6 +3,8 @@
 namespace Tests\Feature\Produtos;
 
 use App\Filament\Resources\ProdutoResource\Pages\CreateProduto;
+use App\Filament\Resources\ProdutoResource\Pages\EditProduto;
+use App\Filament\Resources\ProdutoResource\Pages\ListProdutos;
 use App\Models\Produto;
 use App\Models\User;
 use App\Services\Produto\ProdutoImagemService;
@@ -76,5 +78,53 @@ class ProdutoResourceImagemTest extends TestCase
         Livewire::actingAs($user)
             ->test(CreateProduto::class)
             ->assertOk();
+    }
+
+    public function test_edicao_preenche_preview_do_arquivo_local_e_nao_url(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('produtos/antiga.jpg', 'foto');
+
+        $produto = Produto::factory()->create(['imagem' => '/storage/produtos/antiga.jpg']);
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(EditProduto::class, ['record' => $produto->getRouteKey()])
+            ->assertFormSet(['imagem_arquivo' => 'produtos/antiga.jpg', 'imagem_url' => null]);
+    }
+
+    public function test_edicao_preenche_url_externa_e_nao_preview(): void
+    {
+        Storage::fake('public');
+
+        $produto = Produto::factory()->create(['imagem' => 'https://cdn.externo.com.br/foto.jpg']);
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(EditProduto::class, ['record' => $produto->getRouteKey()])
+            ->assertFormSet(['imagem_arquivo' => null, 'imagem_url' => 'https://cdn.externo.com.br/foto.jpg']);
+    }
+
+    public function test_listagem_renderiza_imagem_local_com_url_absoluta_do_host(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('produtos/antiga.jpg', 'foto');
+
+        $produto = Produto::factory()->create(['imagem' => '/storage/produtos/antiga.jpg']);
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(ListProdutos::class)
+            ->assertSeeHtml('src="http://localhost/storage/produtos/antiga.jpg"');
+    }
+
+    public function test_listagem_mantem_url_externa_sem_transformacao(): void
+    {
+        $produto = Produto::factory()->create(['imagem' => 'https://cdn.externo.com.br/foto.jpg']);
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(ListProdutos::class)
+            ->assertSeeHtml('src="https://cdn.externo.com.br/foto.jpg"');
     }
 }

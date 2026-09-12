@@ -70,7 +70,7 @@ class ProdutoResource extends Resource
 
                             $imagem = app(ProdutoImagemService::class)->resolverImagemPeloEan($ean);
 
-                            $set('imagem_url', $imagem);
+                            $set('imagem_url', ProdutoImagemService::urlParaExibicao($imagem));
 
                             if ($imagem !== null) {
                                 Notification::make()
@@ -110,7 +110,8 @@ class ProdutoResource extends Resource
             ->columns([
                 ImageColumn::make('imagem')
                     ->label('Imagem')
-                    ->size(40),
+                    ->size(40)
+                    ->state(fn (Produto $record): ?string => ProdutoImagemService::urlParaExibicao($record->imagem)),
                 Tables\Columns\TextColumn::make('nome')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('ean')

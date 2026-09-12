@@ -171,6 +171,40 @@ class ProdutoImagemService
         return $limpo !== null && $limpo !== '' ? $limpo : (string) Str::uuid();
     }
 
+    public static function urlImagemParaArmazenar(?string $valor): ?string
+    {
+        if (blank($valor)) {
+            return null;
+        }
+
+        if (str_starts_with($valor, 'http') && str_contains($valor, '/storage/')) {
+            $caminho = parse_url($valor, PHP_URL_PATH);
+
+            if (is_string($caminho)) {
+                return $caminho;
+            }
+        }
+
+        return $valor;
+    }
+
+    public static function urlParaExibicao(?string $valor): ?string
+    {
+        if (blank($valor)) {
+            return null;
+        }
+
+        if (str_starts_with($valor, 'http')) {
+            return $valor;
+        }
+
+        if (str_starts_with($valor, '/')) {
+            return url($valor);
+        }
+
+        return url('storage/'.$valor);
+    }
+
     public static function reconciliarImagem(array $data, ?Produto $record = null): array
     {
         $arquivo = $data['imagem_arquivo'] ?? null;
@@ -179,7 +213,7 @@ class ProdutoImagemService
         if (filled($arquivo)) {
             $data['imagem'] = Storage::disk('public')->url((string) $arquivo);
         } elseif (filled($url)) {
-            $data['imagem'] = (string) $url;
+            $data['imagem'] = (string) self::urlImagemParaArmazenar((string) $url);
         } elseif ($record !== null) {
             $data['imagem'] = $record->imagem;
         } else {
