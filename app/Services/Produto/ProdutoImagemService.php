@@ -170,4 +170,24 @@ class ProdutoImagemService
 
         return $limpo !== null && $limpo !== '' ? $limpo : (string) Str::uuid();
     }
+
+    public static function reconciliarImagem(array $data, ?Produto $record = null): array
+    {
+        $arquivo = $data['imagem_arquivo'] ?? null;
+        $url = $data['imagem_url'] ?? null;
+
+        if (filled($arquivo)) {
+            $data['imagem'] = Storage::disk('public')->url((string) $arquivo);
+        } elseif (filled($url)) {
+            $data['imagem'] = (string) $url;
+        } elseif ($record !== null) {
+            $data['imagem'] = $record->imagem;
+        } else {
+            $data['imagem'] = null;
+        }
+
+        unset($data['imagem_arquivo'], $data['imagem_url']);
+
+        return $data;
+    }
 }

@@ -4,15 +4,22 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProdutoResource\Pages;
 use App\Models\Produto;
+use App\Services\Produto\ProdutoImagemService;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Actions as ComponentsActions;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Table;
 use UnitEnum;
 
@@ -40,6 +47,44 @@ class ProdutoResource extends Resource
                     ->label('EAN')
                     ->maxLength(14)
                     ->unique(ignoreRecord: true),
+                Forms\Components\FileUpload::make('imagem_arquivo')
+                    ->label('Imagem (arquivo)')
+                    ->disk('public')
+                    ->directory('produtos')
+                    ->image()
+                    ->imagePreviewHeight(96)
+                    ->maxSize(2048),
+                Forms\Components\TextInput::make('imagem_url')
+                    ->label('Imagem (URL)')
+                    ->url()
+                    ->maxLength(500),
+                ComponentsActions::make([
+                    Action::make('buscarImagem')
+                        ->label('Buscar imagem pelo EAN')
+                        ->disabled(fn (Get $get): bool => blank($get('ean')))
+                        ->action(function (Get $get, Set $set): void {
+                            $ean = trim((string) $get('ean'));
+                            if ($ean === '') {
+                                return;
+                            }
+
+                            $imagem = app(ProdutoImagemService::class)->resolverImagemPeloEan($ean);
+
+                            $set('imagem_url', $imagem);
+
+                            if ($imagem !== null) {
+                                Notification::make()
+                                    ->title('Imagem encontrada.')
+                                    ->success()
+                                    ->send();
+                            } else {
+                                Notification::make()
+                                    ->title('Imagem não encontrada para este EAN. Use URL/upload.')
+                                    ->warning()
+                                    ->send();
+                            }
+                        }),
+                ]),
                 Forms\Components\TextInput::make('codigo_interno'),
                 Forms\Components\Select::make('categoria_produto_id')
                     ->label('Categoria')
@@ -63,6 +108,9 @@ class ProdutoResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('imagem')
+                    ->label('Imagem')
+                    ->size(40),
                 Tables\Columns\TextColumn::make('nome')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('ean')
