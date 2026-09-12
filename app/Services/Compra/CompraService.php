@@ -2,6 +2,7 @@
 
 namespace App\Services\Compra;
 
+use App\Jobs\BuscarImagemProdutoJob;
 use App\Models\Estabelecimento;
 use App\Models\Produto;
 use App\Models\User;
@@ -42,6 +43,8 @@ class CompraService
                 ->first();
 
             if ($produto) {
+                $this->dispararBuscaImagem($produto);
+
                 return $produto;
             }
         }
@@ -59,14 +62,27 @@ class CompraService
                 $produto->update(['categoria_produto_id' => $categoriaId]);
             }
 
+            $this->dispararBuscaImagem($produto);
+
             return $produto;
         }
 
-        return Produto::create([
+        $produto = Produto::create([
             'user_id' => $user->id,
             'nome' => $dadosItem['nome'],
             'ean' => $dadosItem['ean'] ?? null,
             'categoria_produto_id' => $categoriaId,
         ]);
+
+        $this->dispararBuscaImagem($produto);
+
+        return $produto;
+    }
+
+    private function dispararBuscaImagem(Produto $produto): void
+    {
+        if ($produto->ean !== null && $produto->imagem === null) {
+            BuscarImagemProdutoJob::dispatch($produto->id);
+        }
     }
 }

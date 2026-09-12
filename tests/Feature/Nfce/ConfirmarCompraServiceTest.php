@@ -10,11 +10,19 @@ use App\Models\CategoriaProduto;
 use App\Models\User;
 use App\Services\Nfce\ConfirmarCompraService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class ConfirmarCompraServiceTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake();
+    }
 
     public function test_confirma_compra_sem_transacao(): void
     {

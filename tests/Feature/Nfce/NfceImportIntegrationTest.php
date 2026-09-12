@@ -10,12 +10,20 @@ use App\Services\Nfce\NfceFetchService;
 use App\Services\Nfce\NfceHtmlParserService;
 use App\Services\Nfce\NfceParserService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class NfceImportIntegrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake();
+    }
 
     public function test_fluxo_completo_importacao_nfce(): void
     {

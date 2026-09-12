@@ -8,11 +8,19 @@ use App\Models\Produto;
 use App\Models\User;
 use App\Services\Compra\FinalizarCompraService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class FinalizarCompraServiceTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake();
+    }
 
     public function test_ean_produtos_grava_ean_no_produto_existente_por_nome(): void
     {
