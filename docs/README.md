@@ -4,8 +4,8 @@
 ## Visão geral
 
 - Frameworks detectados: Laravel.
-- Arquivos de código: 515.
-- Arquivos de teste: 27.
+- Arquivos de código: 517.
+- Arquivos de teste: 28.
 
 ## Roteiro
 

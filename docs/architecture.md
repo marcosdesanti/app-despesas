@@ -5,8 +5,8 @@
 
 | Tipo | Quantidade |
 | --- | --- |
-| Código | 515 |
-| Testes | 27 |
+| Código | 517 |
+| Testes | 28 |
 
 ## Diagramas
 

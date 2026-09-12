@@ -55,6 +55,8 @@
 | database/migrations/2026_07_29_130003_add_conta_id_remove_campos_to_compras_table.php |
 | database/migrations/2026_07_29_181121_create_nfce_import_logs_table.php |
 | database/migrations/2026_09_12_011213_add_imagem_to_produtos_table.php |
+| database/migrations/2026_09_13_000000_normalizar_imagem_produtos_para_url_relativa.php |
+| tests/Feature/Produtos/NormalizarImagemProdutosMigrationTest.php |
 | Nenhuma estrutura confirmada além das fontes listadas. |
 
 ```mermaid

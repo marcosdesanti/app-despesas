@@ -3,7 +3,7 @@
 <!-- specsfy:documentator:start -->
 ## Resumo
 
-- Arquivos de teste: 27.
+- Arquivos de teste: 28.
 - Runner: não identificado.
 - Scripts: build: vite build; dev: comando composto; setup: comando composto; test: comando composto; post-autoload-dump: comando composto; post-update-cmd: comando composto; post-root-package-install: comando composto; post-create-project-cmd: comando composto; pre-package-uninstall: comando composto.
 
@@ -26,6 +26,7 @@
 | tests/Feature/Nfce/NfceImportIntegrationTest.php |
 | tests/Feature/Nfce/NfceParserServiceTest.php |
 | tests/Feature/Produtos/BuscarImagemProdutoJobTest.php |
+| tests/Feature/Produtos/NormalizarImagemProdutosMigrationTest.php |
 | tests/Feature/Produtos/ProdutoImagemSchemaTest.php |
 | tests/Feature/Produtos/ProdutoImagemServiceTest.php |
 | tests/Feature/Produtos/ProdutoResourceImagemTest.php |
